@@ -21,10 +21,12 @@ jobs:
           for p in *.part00; do f="${p%.part00}"; cat "$f".part* > "../release/$f"; done
           cp SmileBead-update.txt ../release/
           cd ../release
-          grep -qx "version: $V" SmileBead-update.txt
-          grep -qE '^signature: [0-9a-f]{128}$' SmileBead-update.txt
-          test "$(sha256sum SmileBead.zip | cut -d' ' -f1)" = "$(sed -n 's/^sha256: //p' SmileBead-update.txt)"
-          test "$(sha256sum SmileBead.exe | cut -d' ' -f1)" = "$(sed -n 's/^exe_sha256: //p' SmileBead-update.txt)"
+          # the summary is written on Windows (CRLF); check a copy without the CRs, publish the original as-is
+          tr -d '\r' < SmileBead-update.txt > /tmp/summary.txt
+          grep -qx "version: $V" /tmp/summary.txt
+          grep -qE '^signature: [0-9a-f]{128}$' /tmp/summary.txt
+          test "$(sha256sum SmileBead.zip | cut -d' ' -f1)" = "$(sed -n 's/^sha256: //p' /tmp/summary.txt)"
+          test "$(sha256sum SmileBead.exe | cut -d' ' -f1)" = "$(sed -n 's/^exe_sha256: //p' /tmp/summary.txt)"
           ls -la
       - name: Create release
         env:
